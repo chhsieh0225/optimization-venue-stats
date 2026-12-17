@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the compact dataset for the site from raw OpenAlex pages (seven journal layers).
+"""Build the compact dataset for the site from raw OpenAlex pages (nine journal layers).
 
 usage: build_data.py DATA_DIR ANCESTORS_JSON OUT_JSON
-DATA_DIR holds raw_mp/, raw_siopt/, raw_mor/, raw_jota/, raw_or/, raw_ms/, raw_ejor/
+DATA_DIR holds raw_mp/, raw_siopt/, raw_mor/, raw_jota/, raw_or/, raw_ms/, raw_ejor/, raw_ijoc/, raw_orl/
 """
 import json, glob, sys, re, collections, unicodedata, html, datetime, os, math
 
@@ -56,17 +56,24 @@ def vol_of(w):
         return None
 
 
-def journal(doi_prefix, vol_year):
+def journal(doi_prefix, vol_year, skip=None):
     """All layers are journals. The year is the volume year; a paper that is online but not yet in a volume is left out."""
     def classify(w, t):
         if not w["authorships"]:
             return None, "frontmatter"
-        if not doi_of(w).startswith(doi_prefix):
+        d = doi_of(w)
+        if not d.startswith(doi_prefix):
             return None, "other_venue"
+        if skip and skip(d):
+            return None, "companion"
         if is_note(w, t):
             return None, "editorial"
         v = vol_of(w)
         if v is None:
+            # A paper online for two years or more is in a volume by now; the record only lacks the number.
+            # Keep it under its online year, which can be a year earlier than the volume year.
+            if w["publication_year"] <= YEARS[-1] - 2:
+                return w["publication_year"], "no_volume_kept"
             return None, "early_access"
         y = vol_year(v)
         if y is None:
@@ -90,8 +97,12 @@ VENUES = [("mp", "MP", "raw_mp", "10.1007/s10107-", linear(149, 6)),         # M
           ("jota", "JOTA", "raw_jota", "10.1007/s10957-", linear(164, 4)),     # J. Optimization Theory and Applications
           ("or", "OR", "raw_or", "10.1287/opre.", linear(63)),                 # Operations Research
           ("ms", "MS", "raw_ms", "10.1287/mnsc.", linear(61)),                 # Management Science
-          ("ejor", "EJOR", "raw_ejor", "10.1016/j.ejor.", linear(240, 8))]     # European J. Operational Research
-LAYERS = [(k, n, sub, journal(pre, vy)) for k, n, sub, pre, vy in VENUES]
+          ("ejor", "EJOR", "raw_ejor", "10.1016/j.ejor.", linear(240, 8)),     # European J. Operational Research
+          ("ijoc", "IJOC", "raw_ijoc", "10.1287/ijoc.", linear(27)),           # INFORMS Journal on Computing
+          ("orl", "ORL", "raw_orl", "10.1016/j.orl.",                          # Operations Research Letters:
+           lambda v: 1972 + v if v <= 51 else 2024 + (v - 52) // 6)]           # one volume a year to 2023, six from 2024
+SKIP = {"ijoc": lambda d: d.endswith(".cd")}   # "Code and Data Repository" companion records, not papers
+LAYERS = [(k, n, sub, journal(pre, vy, SKIP.get(k))) for k, n, sub, pre, vy in VENUES]
 FILL = {1}      # layers whose missing affiliations are filled in from the author's other papers (SIOPT)
 
 
@@ -102,19 +113,27 @@ for vi, (key, name, sub, classify) in enumerate(LAYERS):
     W = load(sub)
     rawW[key] = W
     excl = C()
-    kept = 0
+    mine = []
     for w in W:
         t = clean_title(w["title"])
         y, why = classify(w, t)
-        if why:
+        novol = why == "no_volume_kept"
+        if why and not novol:
             excl[why] += 1
             continue
         if y not in YEARS:
             excl["out_of_range"] += 1
             continue
-        papers.append(dict(w=w, v=vi, year=y, title=t, doi=doi_of(w)))
-        kept += 1
-    layer_meta.append({"key": key, "name": name, "raw": len(W), "papers": kept, "excluded": dict(excl)})
+        mine.append(dict(w=w, v=vi, year=y, title=t, doi=doi_of(w), novol=novol))
+    seen = {p["title"].lower() for p in mine if not p["novol"]}
+    dup = sum(1 for p in mine if p["novol"] and p["title"].lower() in seen)
+    if dup:
+        excl["duplicate"] = dup
+    mine = [p for p in mine if not (p["novol"] and p["title"].lower() in seen)]
+    papers += mine
+    kept = len(mine)
+    layer_meta.append({"key": key, "name": name, "raw": len(W), "papers": kept, "excluded": dict(excl),
+                       "noVolKept": sum(p["novol"] for p in mine)})
     print(key, "raw", len(W), "kept", kept, "excluded", dict(excl))
 papers.sort(key=lambda p: (p["v"], p["year"], p["doi"]))
 print("total papers", len(papers))

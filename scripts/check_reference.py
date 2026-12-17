@@ -3,7 +3,7 @@
 
 usage: check_reference.py ALL_JSON FIRST_YEAR LAST_YEAR LAYERS
   ALL_JSON  the file written by build_data.py
-  LAYERS    comma-separated layer indices in build order: 0 MP, 1 SIOPT, 2 MOR, 3 JOTA, 4 OR, 5 MS, 6 EJOR
+  LAYERS    comma-separated layer indices in build order: 0 MP, 1 SIOPT, 2 MOR, 3 JOTA, 4 OR, 5 MS, 6 EJOR, 7 IJOC, 8 ORL
 example: check_reference.py data/out/all.json 2020 2022 0
 """
 import json, sys, collections
