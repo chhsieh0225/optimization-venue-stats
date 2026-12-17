@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>最佳化與作業研究旗艦期刊統計</title>
 <meta name="author" content="Chung-Han Hsieh (National Tsing Hua University)">
-<meta name="claude:search" content="An interactive bibliometric explorer of flagship optimization and operations-research journals, 2015 to 2026, in seven layers that can be switched on separately or together: Mathematical Programming, SIAM Journal on Optimization, Mathematics of Operations Research, Journal of Optimization Theory and Applications, Operations Research, Management Science and European Journal of Operational Research. Rankings and yearly trends for topics, institutions, countries, authors and papers, built from OpenAlex.">
+<meta name="claude:search" content="An interactive bibliometric explorer of flagship optimization and operations-research journals, 2015 to 2026, in nine layers that can be switched on separately or together: Mathematical Programming, SIAM Journal on Optimization, Mathematics of Operations Research, Journal of Optimization Theory and Applications, Operations Research, Management Science, INFORMS Journal on Computing, European Journal of Operational Research and Operations Research Letters. Rankings and yearly trends for topics, institutions, countries, authors and papers, built from OpenAlex.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -41,9 +41,9 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <header class="wrap mast">
   <div>
-    <div class="cap" data-i="eyebrow">七本期刊 · 2015–2026</div>
+    <div class="cap" data-i="eyebrow">九本期刊 · 2015–2026</div>
     <h1 data-i="title">最佳化與作業研究旗艦期刊統計</h1>
-    <p data-i="lede">MP、SIOPT、MOR、JOTA 與 OR、MS、EJOR。</p>
+    <p data-i="lede">MP、SIOPT、MOR、JOTA 與 OR、MS、IJOC、EJOR、ORL。</p>
   </div>
   <div class="seg" role="group" aria-label="Language">
     <button type="button" id="lang-zh" aria-pressed="true">中文</button><button type="button" id="lang-en" aria-pressed="false">EN</button>
@@ -187,11 +187,11 @@ svg text{font-family:var(--fm);font-size:11px;fill:var(--ink2)}svg text.dl{font-
 /* ---------------------------------------------------------------- text */
 const ED={2015:['54','大阪','Osaka'],2016:['55','拉斯維加斯','Las Vegas'],2017:['56','墨爾本','Melbourne'],2018:['57','邁阿密海灘','Miami Beach'],2019:['58','尼斯','Nice'],2020:['59','濟州（線上）','Jeju (virtual)'],2021:['60','奧斯汀','Austin'],2022:['61','坎昆','Cancún'],2023:['62','新加坡','Singapore'],2024:['63','米蘭','Milan'],2025:['64','里約熱內盧','Rio de Janeiro']};
 const TX={
-eyebrow:['七本期刊 · 2015–2026','Seven journals · 2015–2026'],
+eyebrow:['九本期刊 · 2015–2026','Nine journals · 2015–2026'],
 title:['最佳化與作業研究旗艦期刊統計','Optimization and operations research: flagship journals in numbers'],
-lede:['MP、SIOPT、MOR、JOTA 與 OR、MS、EJOR 七本期刊的主題、機構、國家、作者與論文排名和逐年趨勢。七個資料層可單獨或合併開啟。資料來自 OpenAlex。','Rankings and yearly trends for topics, institutions, countries, authors and papers across seven journals: MP, SIOPT, MOR, JOTA, OR, MS and EJOR. The seven layers can be switched on separately or together. Data from OpenAlex.'],
+lede:['MP、SIOPT、MOR、JOTA 與 OR、MS、IJOC、EJOR、ORL 九本期刊的主題、機構、國家、作者與論文排名和逐年趨勢。九個資料層可單獨或合併開啟。資料來自 OpenAlex。','Rankings and yearly trends for topics, institutions, countries, authors and papers across nine journals: MP, SIOPT, MOR, JOTA, OR, MS, IJOC, EJOR and ORL. The nine layers can be switched on separately or together. Data from OpenAlex.'],
 stripCap:['每年論文數 · 點選年份以篩選全站','Papers per year · pick years to filter the whole site'],
-layers:['資料層','Layers'],layerNote:['各層分開計數，可合併檢視。預設開啟 MP、SIOPT、MOR、OR、MS；年份為卷期年份，已上線但尚未編入卷期的論文不計。','Layers are counted separately and can be combined. MP, SIOPT, MOR, OR and MS are on by default; years are volume years, and papers online but not yet in a volume are left out.'],cSrc:['來源','Venue'],
+layers:['資料層','Layers'],layerNote:['各層分開計數，可合併檢視。JOTA 與 EJOR 預設關閉；年份為卷期年份，已上線但尚未編入卷期的論文不計。','Layers are counted separately and can be combined. JOTA and EJOR are off by default; years are volume years, and papers online but not yet in a volume are left out.'],cSrc:['來源','Venue'],
 range:['年份範圍','Year range'],allYears:['全部年份','All years'],
 stripHint:['點一下選單一年，Shift＋點選或拖曳選一段','Click for one year; Shift-click or drag for a range'],
 pending:['CDC 論文集尚未上線','CDC proceedings not yet indexed'],
@@ -233,20 +233,23 @@ unknown:['未知','Unknown'],fAuthor:['作者','Author'],fData:['資料來源','
 };
 const METH={zh:(d,L,ex)=>[
 ['資料來源',[
-`OpenAlex（${d.built} 擷取），共 ${d.papers} 篇，分成七個資料層，全部是期刊：最佳化的 MP、SIOPT、MOR、JOTA，以及作業研究與管理科學的 OR、MS、EJOR。各層可在頁首單獨或合併開啟，預設開啟 MP、SIOPT、MOR、OR、MS 五層。`,
+`OpenAlex（${d.built} 擷取），共 ${d.papers} 篇，分成九個資料層，全部是期刊：最佳化的 MP、SIOPT、MOR、JOTA，以及作業研究與管理科學的 OR、MS、IJOC、EJOR、ORL。各層可在頁首單獨或合併開啟，JOTA 與 EJOR 預設關閉。`,
 `MP：Mathematical Programming（Series A 與 B），${fi(L.mp.papers)} 篇（第 149–220 卷，每年六卷）。`,
 `SIOPT：SIAM Journal on Optimization，${fi(L.siopt.papers)} 篇（第 25–36 卷）。`,
 `MOR：Mathematics of Operations Research，${fi(L.mor.papers)} 篇（第 40–51 卷）。`,
 `JOTA：Journal of Optimization Theory and Applications，${fi(L.jota.papers)} 篇（第 164–211 卷，每年四卷）。`,
 `OR：Operations Research，${fi(L.or.papers)} 篇（第 63–74 卷）。`,
 `MS：Management Science，${fi(L.ms.papers)} 篇（第 61–72 卷）。OpenAlex 在這個來源下混入另一本同名刊物的紀錄 ${ex('ms','other_venue')} 筆，這些沒有 MS 的 DOI，已排除。`,
+`IJOC：INFORMS Journal on Computing，${fi(L.ijoc.papers)} 篇（第 27–38 卷）。另有 ${ex('ijoc','companion')} 筆「Code and Data Repository」紀錄是論文附帶的程式與資料，不算論文。`,
 `EJOR：European Journal of Operational Research，${fi(L.ejor.papers)} 篇（第 240–335 卷，每年八卷）。`,
-`年份規則：年份是卷期年份（論文被引用時標示的年份），不是線上首刊年份。這些期刊的論文多半在編入卷期前一到兩年就已上線，已上線但尚未編入卷期的論文不計（MP ${ex('mp','early_access')} 篇、MOR ${ex('mor','early_access')} 篇、OR ${ex('or','early_access')} 篇、MS ${ex('ms','early_access')} 篇、EJOR ${ex('ejor','early_access')} 篇），所以最近一兩年的篇數偏低。`,
-`不算論文的項目：沒有作者的目錄與編輯資訊、勘誤、編輯室文字、序言、書評、對他人論文的評論與回覆（MP ${ex('mp','editorial')+ex('mp','frontmatter')} 筆、SIOPT ${ex('siopt','editorial')+ex('siopt','frontmatter')} 筆、MOR ${ex('mor','editorial')+ex('mor','frontmatter')} 筆、JOTA ${ex('jota','editorial')+ex('jota','frontmatter')} 筆、OR ${ex('or','editorial')+ex('or','frontmatter')} 筆、MS ${ex('ms','editorial')+ex('ms','frontmatter')} 筆、EJOR ${ex('ejor','editorial')+ex('ejor','frontmatter')} 筆）。`,
-'交叉檢查：這七層的篇數都沒有和 Crossref 或出版社的目錄核對過。卷期對年份的對照依各刊的卷期編號規則，並用資料中的線上年份檢查過先後順序。']],
+`ORL：Operations Research Letters，${fi(L.orl.papers)} 篇（第 43–69 卷，2024 年起每年六卷）。`,
+`年份規則：年份是卷期年份（論文被引用時標示的年份），不是線上首刊年份。這些期刊的論文多半在編入卷期前一到兩年就已上線，已上線但尚未編入卷期的論文不計（MP ${ex('mp','early_access')} 篇、MOR ${ex('mor','early_access')} 篇、OR ${ex('or','early_access')} 篇、MS ${ex('ms','early_access')} 篇、IJOC ${ex('ijoc','early_access')} 篇、EJOR ${ex('ejor','early_access')} 篇），所以最近一兩年的篇數偏低。`,
+`缺卷期編號的舊紀錄：有些 2024 年以前上線的論文在 OpenAlex 沒有卷期編號（MS ${L.ms.noVolKept} 篇、OR ${L.or.noVolKept} 篇、MOR ${L.mor.noVolKept} 篇、IJOC ${L.ijoc.noVolKept} 篇）。這些論文早已出刊，本站以線上年份計入，可能比卷期年份早一年。`,
+`不算論文的項目：沒有作者的目錄與編輯資訊、勘誤、編輯室文字、序言、書評、對他人論文的評論與回覆（MP ${ex('mp','editorial')+ex('mp','frontmatter')} 筆、SIOPT ${ex('siopt','editorial')+ex('siopt','frontmatter')} 筆、MOR ${ex('mor','editorial')+ex('mor','frontmatter')} 筆、JOTA ${ex('jota','editorial')+ex('jota','frontmatter')} 筆、OR ${ex('or','editorial')+ex('or','frontmatter')} 筆、MS ${ex('ms','editorial')+ex('ms','frontmatter')} 筆、IJOC ${ex('ijoc','editorial')+ex('ijoc','frontmatter')} 筆、EJOR ${ex('ejor','editorial')+ex('ejor','frontmatter')} 筆、ORL ${ex('orl','editorial')+ex('orl','frontmatter')} 筆）。`,
+'交叉檢查：這九層的篇數都沒有和 Crossref 或出版社的目錄核對過。卷期對年份的對照依各刊的卷期編號規則，並用資料中的線上年份檢查過先後順序。']],
 ['範圍限制',[
 'MS 與 EJOR 的範圍比最佳化廣。MS 涵蓋財務、經濟、行銷等管理領域，OpenAlex 把它不到兩成的論文歸在作業研究主題；EJOR 的篇數是其他各層的數倍。這兩層開啟時，排名會由它們主導，所以 EJOR 預設關閉。',
-'這七本期刊不是單一社群。以 OpenAlex 作者 ID 計算，MS 與 EJOR 的作者各只有約一成也在 MP、SIOPT、MOR、OR 發表；MP、SIOPT、MOR、OR 彼此之間約四到五成；JOTA 約兩成。',
+'這九本期刊不是單一社群。以 OpenAlex 作者 ID 計算，MS 與 EJOR 的作者各只有約一成也在 MP、SIOPT、MOR、OR 發表；MP、SIOPT、MOR、OR 彼此之間約四到五成；IJOC 與 ORL 約三成，JOTA 約兩成。',
 '沒有會議層：這個領域沒有以論文集為主要發表管道的旗艦會議。',
 `SIOPT 的單位資料：2022 年以前的來源資料約有一半的作者沒有附單位（全層 ${fi(d.sic.slots)} 個作者欄位中 ${fi(d.sic.missing)} 個）。本站只對這些欄位做補值：取同一作者在前後兩年內、時間最近的其他論文上所列的單位，補上 ${fi(d.sic.filled)} 個。把已知單位遮住來測試，這個規則有 ${d.sic.cov}% 給得出結果，其中 ${d.sic.hit}% 與實際單位相符。補不到的仍列為未知。`,
 `缺單位的作者欄位比例（補值後）：${d.ni}。`]],
@@ -263,7 +266,7 @@ const METH={zh:(d,L,ex)=>[
 '同時隸屬多所大學的聯合實驗室不併入任何一所；這類實驗室的作者通常也直接列出自己的大學。',
 '帶有「含下屬單位」標記的機構，一半以上的論文來自歸併。']],
 ['作者辨識',[
-`以 OpenAlex 作者 ID 為基礎（各層合計 ${d.ids} 個 ID，另有 ${d.idless} 個沒有 ID 的署名）。同名且有共同合作者或共同機構的 ID 會合併，共把 ${d.joined} 位被拆成多個 ID 的作者併回，最後得到 ${d.authors} 位作者。合併在七層合起來的資料上進行，同一人在各層是同一筆。`,
+`以 OpenAlex 作者 ID 為基礎（各層合計 ${d.ids} 個 ID，另有 ${d.idless} 個沒有 ID 的署名）。同名且有共同合作者或共同機構的 ID 會合併，共把 ${d.joined} 位被拆成多個 ID 的作者併回，最後得到 ${d.authors} 位作者。合併在九層合起來的資料上進行，同一人在各層是同一筆。`,
 '同名且同機構的不同作者可能被誤併，罕見的姓名拼法可能仍被拆開。']],
 ['主題與關鍵詞',[
 '主題與關鍵詞都是 OpenAlex 依標題與摘要自動標註，不是作者在投稿系統選的關鍵詞。每篇論文只計入一個主要主題。',
@@ -276,20 +279,23 @@ const METH={zh:(d,L,ex)=>[
 '資料處理程式與網頁由作者指示 Claude（Anthropic，Claude Fable 5.2）撰寫，內容與錯誤由作者負責。']],
 ],en:(d,L,ex)=>[
 ['Source',[
-`OpenAlex, retrieved ${d.built}: ${d.papers} papers in seven layers, all journals: MP, SIOPT, MOR and JOTA in optimization, and OR, MS and EJOR in operations research and management science. Layers can be switched on separately or together in the header; MP, SIOPT, MOR, OR and MS are on by default.`,
+`OpenAlex, retrieved ${d.built}: ${d.papers} papers in nine layers, all journals: MP, SIOPT, MOR and JOTA in optimization, and OR, MS, IJOC, EJOR and ORL in operations research and management science. Layers can be switched on separately or together in the header; JOTA and EJOR are off by default.`,
 `MP: Mathematical Programming (Series A and B), ${fi(L.mp.papers)} papers (volumes 149–220, six volumes a year).`,
 `SIOPT: SIAM Journal on Optimization, ${fi(L.siopt.papers)} papers (volumes 25–36).`,
 `MOR: Mathematics of Operations Research, ${fi(L.mor.papers)} papers (volumes 40–51).`,
 `JOTA: Journal of Optimization Theory and Applications, ${fi(L.jota.papers)} papers (volumes 164–211, four volumes a year).`,
 `OR: Operations Research, ${fi(L.or.papers)} papers (volumes 63–74).`,
 `MS: Management Science, ${fi(L.ms.papers)} papers (volumes 61–72). OpenAlex mixes ${ex('ms','other_venue')} records of another journal with the same name into this source; they carry no MS DOI and are left out.`,
+`IJOC: INFORMS Journal on Computing, ${fi(L.ijoc.papers)} papers (volumes 27–38). Another ${ex('ijoc','companion')} “Code and Data Repository” records are the code and data that accompany papers and are not counted.`,
 `EJOR: European Journal of Operational Research, ${fi(L.ejor.papers)} papers (volumes 240–335, eight volumes a year).`,
-`Year: the volume year (the year a paper is cited with), not the first-online year. Papers in these journals are usually online one to two years before they are assigned to a volume; papers online but not yet in a volume are left out (MP ${ex('mp','early_access')}, MOR ${ex('mor','early_access')}, OR ${ex('or','early_access')}, MS ${ex('ms','early_access')}, EJOR ${ex('ejor','early_access')}), so counts for the latest one or two years run low.`,
-`Not counted as papers: author-less contents and editorial pages, errata, editorials, prefaces, book reviews, comments on other papers and replies (MP ${ex('mp','editorial')+ex('mp','frontmatter')}, SIOPT ${ex('siopt','editorial')+ex('siopt','frontmatter')}, MOR ${ex('mor','editorial')+ex('mor','frontmatter')}, JOTA ${ex('jota','editorial')+ex('jota','frontmatter')}, OR ${ex('or','editorial')+ex('or','frontmatter')}, MS ${ex('ms','editorial')+ex('ms','frontmatter')}, EJOR ${ex('ejor','editorial')+ex('ejor','frontmatter')}).`,
-'Cross-check: none of the seven layers has been compared with Crossref or the publishers’ tables of contents. The volume-to-year rules follow each journal’s numbering and were checked for ordering against the online years in the data.']],
+`ORL: Operations Research Letters, ${fi(L.orl.papers)} papers (volumes 43–69, six volumes a year from 2024).`,
+`Year: the volume year (the year a paper is cited with), not the first-online year. Papers in these journals are usually online one to two years before they are assigned to a volume; papers online but not yet in a volume are left out (MP ${ex('mp','early_access')}, MOR ${ex('mor','early_access')}, OR ${ex('or','early_access')}, MS ${ex('ms','early_access')}, IJOC ${ex('ijoc','early_access')}, EJOR ${ex('ejor','early_access')}), so counts for the latest one or two years run low.`,
+`Older records without a volume number: some papers that went online in 2024 or earlier have no volume in OpenAlex (MS ${L.ms.noVolKept}, OR ${L.or.noVolKept}, MOR ${L.mor.noVolKept}, IJOC ${L.ijoc.noVolKept}). They have long been in print and are counted under their online year, which can be a year earlier than the volume year.`,
+`Not counted as papers: author-less contents and editorial pages, errata, editorials, prefaces, book reviews, comments on other papers and replies (MP ${ex('mp','editorial')+ex('mp','frontmatter')}, SIOPT ${ex('siopt','editorial')+ex('siopt','frontmatter')}, MOR ${ex('mor','editorial')+ex('mor','frontmatter')}, JOTA ${ex('jota','editorial')+ex('jota','frontmatter')}, OR ${ex('or','editorial')+ex('or','frontmatter')}, MS ${ex('ms','editorial')+ex('ms','frontmatter')}, IJOC ${ex('ijoc','editorial')+ex('ijoc','frontmatter')}, EJOR ${ex('ejor','editorial')+ex('ejor','frontmatter')}, ORL ${ex('orl','editorial')+ex('orl','frontmatter')}).`,
+'Cross-check: none of the nine layers has been compared with Crossref or the publishers’ tables of contents. The volume-to-year rules follow each journal’s numbering and were checked for ordering against the online years in the data.']],
 ['Scope limits',[
 'MS and EJOR are broader than optimization. MS covers finance, economics, marketing and other management fields, and OpenAlex files under a fifth of its papers under operations-research topics; EJOR is several times the size of any other layer. With these two on, they drive the rankings, which is why EJOR is off by default.',
-'The seven journals are not one community. By OpenAlex author ID, only about a tenth of MS authors and of EJOR authors also publish in MP, SIOPT, MOR or OR; among MP, SIOPT, MOR and OR the share is four to five tenths, and for JOTA about two tenths.',
+'The nine journals are not one community. By OpenAlex author ID, only about a tenth of MS authors and of EJOR authors also publish in MP, SIOPT, MOR or OR; among MP, SIOPT, MOR and OR the share is four to five tenths, for IJOC and ORL about three tenths, and for JOTA about two tenths.',
 'No conference layer: this field has no flagship conference whose proceedings are a main publication channel.',
 `SIOPT affiliations: before 2023 about half of the author slots carry no affiliation in the source metadata (${fi(d.sic.missing)} of ${fi(d.sic.slots)} in the layer). For those slots only, the site fills in the institution the same author lists on their nearest other paper within two years, which filled ${fi(d.sic.filled)}. Tested on slots whose affiliation is known, the rule gives a result for ${d.sic.cov}% and agrees with the real one in ${d.sic.hit}% of those. Slots it cannot fill stay unknown.`,
 `Author slots without an affiliation, after the fill-in: ${d.ni}.`]],
@@ -306,7 +312,7 @@ const METH={zh:(d,L,ex)=>[
 'A joint lab with several parent universities is not rolled into any of them; its authors usually list their own university directly.',
 'Institutions tagged “incl. sub-units” get more than half of their papers through roll-up.']],
 ['Author identity',[
-`Based on OpenAlex author IDs (${d.ids} IDs across all layers plus ${d.idless} bylines without an ID). Same-name IDs that share a coauthor or an institution are merged, which rejoined ${d.joined} authors that had been split across IDs; the result is ${d.authors} authors. Merging runs on all seven layers together, so a person is one entry across layers.`,
+`Based on OpenAlex author IDs (${d.ids} IDs across all layers plus ${d.idless} bylines without an ID). Same-name IDs that share a coauthor or an institution are merged, which rejoined ${d.joined} authors that had been split across IDs; the result is ${d.authors} authors. Merging runs on all nine layers together, so a person is one entry across layers.`,
 'Different people with the same name at the same institution may be merged, and unusual spellings may still be split.']],
 ['Topics and keywords',[
 'Topics and keywords are assigned automatically by OpenAlex from titles and abstracts; they are not the keywords authors picked at submission. Each paper counts toward one primary topic.',
@@ -323,7 +329,7 @@ const PRESETS=['data-driven','learning','reinforcement learning','model predicti
 /* ---------------------------------------------------------------- helpers */
 const S={lang:'zh',y0:0,y1:0,tab:'overview',view:{inst:{sort:'n',dir:-1,q:'',limit:50,type:'e',cc:''},country:{sort:'n',dir:-1,q:'',limit:50},author:{sort:'n',dir:-1,q:'',limit:50},topic:{sort:'n',dir:-1,q:'',limit:50},kw:{sort:'n',dir:-1,q:'',limit:50}},
   sel:{},layers:new Set([0]),tmode:'topic',terms:['data-driven','learning','model predictive','consensus','barrier function'],pq:'',psort:'c',ppage:0,pf:null,stack:[]};
-const CONF=['mp','siopt','mor','jota'],DEF_ON=['mp','siopt','mor','or','ms'];let T,P,ALLP,NY,YEARS,LAYERS,ORD=[],INST,AUTH,TOPIC,SUB,KW,CC=[],LIST={},YT,YV,VY=[],EARLY,LATE,NSEL=0,charts=[];
+const CONF=['mp','siopt','mor','jota'],DEF_ON=['mp','siopt','mor','or','ms','ijoc','orl'];let T,P,ALLP,NY,YEARS,LAYERS,ORD=[],INST,AUTH,TOPIC,SUB,KW,CC=[],LIST={},YT,YV,VY=[],EARLY,LATE,NSEL=0,charts=[];
 const multi=()=>S.layers.size>1,act=()=>ORD.filter(k=>S.layers.has(k)),vLast=()=>VY[VY.length-1];
 const li=()=>S.lang==='zh'?0:1;
 const t=(k,...a)=>{let s=(TX[k]||[k,k])[li()];a.forEach((v,i)=>{s=s.replace('{'+i+'}',v)});return s};
@@ -350,7 +356,7 @@ const tipRow=(val,name,color)=>el('div',{class:'tr'},color&&el('i',{style:{backg
 /* ---------------------------------------------------------------- data prep */
 function prep(tables,papers){
   T=tables;YEARS=T.years;NY=YEARS.length;AUTH=T.auth;TOPIC=T.topic;SUB=T.sub;KW=T.kw;LAYERS=T.layers.map(l=>({key:l[0],name:l[1]}));
-  const rk=['mp','siopt','mor','jota','or','ms','ejor'];ORD=LAYERS.map((l,k)=>k).sort((a,b)=>rk.indexOf(LAYERS[a].key)-rk.indexOf(LAYERS[b].key));
+  const rk=['mp','siopt','mor','jota','or','ms','ijoc','ejor','orl'];ORD=LAYERS.map((l,k)=>k).sort((a,b)=>rk.indexOf(LAYERS[a].key)-rk.indexOf(LAYERS[b].key));
   const ix=(a,b)=>YEARS.map((y,i)=>y>=a&&y<=b?i:-1).filter(i=>i>=0);EARLY=ix(2015,2017);LATE=ix(2023,2025);
   INST=T.inst.map(r=>({name:r[0],cc:r[1],type:r[2],oid:r[3],anc:r[4]||[]}));
   const cci={};const ccOf=c=>{if(!(c in cci)){cci[c]=CC.length;CC.push(c)}return cci[c]};
@@ -461,7 +467,7 @@ function yearBars(vals){const a0=VY[0],N=vLast()-a0+1,W=520,H=150,m={l:8,r:8,t:1
 /* ---------------------------------------------------------------- edition strip */
 let dragA=-1,byMouse=false;
 function setRange(a,b,keep){const lo=VY[0],hi=vLast();S.y0=Math.max(lo,Math.min(a,b));S.y1=Math.min(hi,Math.max(a,b));if(S.y0>S.y1)S.y0=S.y1;NSEL=inRange();S.ppage=0;if(!keep)render()}
-function toggleLayer(k){const L=new Set(S.layers);if(L.has(k)){if(L.size===1)return;L.delete(k)}else L.add(k);const full=S.y0===VY[0]&&S.y1===vLast();S.layers=L;store.set('ovs-layers1',act().map(i=>LAYERS[i].key).join(','));activate(full);dragA=-1;render()}
+function toggleLayer(k){const L=new Set(S.layers);if(L.has(k)){if(L.size===1)return;L.delete(k)}else L.add(k);const full=S.y0===VY[0]&&S.y1===vLast();S.layers=L;store.set('ovs-layers2',act().map(i=>LAYERS[i].key).join(','));activate(full);dragA=-1;render()}
 function renderStrip(){const g=$('sgrid'),zh=S.lang==='zh',cdc=false;g.textContent='';const max=Math.max(...YT,1);
   const lay=$('layers');lay.textContent='';const chip=k=>el('button',{type:'button',class:'chip'+(S.layers.has(k)?' on':''),'aria-pressed':String(S.layers.has(k)),onclick:()=>toggleLayer(k)},LAYERS[k].name,el('span',{class:'num',style:{marginLeft:'6px',color:'var(--ink3)'}},fi(YV[k].reduce((a,b)=>a+b,0)))),conf=k=>CONF.includes(LAYERS[k].key);
   lay.append(el('span',{class:'cap'},t('lConf')),el('div',{class:'chips',role:'group','aria-label':t('lConf')},ORD.filter(conf).map(chip)),el('span',{class:'cap'},t('lJour')),el('div',{class:'chips',role:'group','aria-label':t('lJour')},ORD.filter(k=>!conf(k)).map(chip)),el('span',{class:'sub2'},t('layerNote')));
@@ -676,7 +682,7 @@ const saved=store.get('cdc-lang');if(saved==='en'||saved==='zh')S.lang=saved;
 const h0=location.hash.slice(1);if(TABS.some(x=>x[0]===h0))S.tab=h0;
 document.querySelectorAll('[data-i]').forEach(n=>{n.textContent=t(n.dataset.i)});
 Promise.all(['data/tables.json','data/papers.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.json()})))
-  .then(([a,b])=>{prep(a,b);const sv0=(store.get('ovs-layers1')||'').split(',').map(k=>LAYERS.findIndex(l=>l.key===k)).filter(k=>k>=0);S.layers=new Set(sv0.length?sv0:DEF_ON.map(k=>LAYERS.findIndex(l=>l.key===k)).filter(k=>k>=0));activate(true);render()})
+  .then(([a,b])=>{prep(a,b);const sv0=(store.get('ovs-layers2')||'').split(',').map(k=>LAYERS.findIndex(l=>l.key===k)).filter(k=>k>=0);S.layers=new Set(sv0.length?sv0:DEF_ON.map(k=>LAYERS.findIndex(l=>l.key===k)).filter(k=>k>=0));activate(true);render()})
   .catch(e=>{$('load').textContent=t('loadErr');console.error(e)});
 })();
 </script>
