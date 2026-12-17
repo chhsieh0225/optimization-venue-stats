@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use numbers, rankings or charts from this site, please cite it as below, and credit OpenAlex."
+title: "Optimization and operations research: flagship journals in numbers"
+type: software
+authors:
+  - family-names: Hsieh
+    given-names: Chung-Han
+    affiliation: National Tsing Hua University
+url: "https://chhsieh0225.github.io/optimization-venue-stats/"
+repository-code: "https://github.com/chhsieh0225/optimization-venue-stats"
+license: MIT
+date-released: 2026-12-17
